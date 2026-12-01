@@ -1,0 +1,4 @@
+# Official published Relate release-signing-key fingerprint (SHA256:…),
+# recorded in docs/mcp/install-verification.md. Not a secret.
+# Fingerprint format: commit:file:rule:line (gitleaks v8).
+bfc3634baeb38fac8ebb1a5434aef8ac671778de:docs/mcp/install-verification.md:generic-api-key:49

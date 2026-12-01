@@ -2,6 +2,22 @@
 
 One-line pitch: an agent that will not pay until it can show, in a Relate graph, which similar payouts, policies, and human decisions led it there.
 
+![Local demo: a second similar payout recommends approve and cites the prior Decision in a Relate graph](docs/demo/preview.png)
+
+The screenshot is from the localhost demo page (nothing is deployed). A 1–2 minute silent recording with English subtitles can be built locally with `python docs/demo/build-demo.py`; the mp4 is gitignored and is not committed.
+
+### Quick start
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest
+.venv/bin/python scripts/reset.py
+.venv/bin/python scripts/web.py
+```
+
+Then open http://127.0.0.1:8765/ in a browser on the same machine. Full commands, including the "graph learns" CLI loop, are under [Setup and run](#setup-and-run).
+
 This repository is the Relate by Neo4j Hackathon entry (schema, seed store, a deterministic precedent explanation, and an agent payout loop that writes decisions back into the graph). It is a **new** project. Work here started after 11 November 2026. Only contest-period work is offered for judging.
 
 ## Use case
@@ -169,4 +185,4 @@ Conceptual reuse (rewritten in new Python, not copied):
 
 ## License
 
-MIT (see `LICENSE`). Relate itself is Apache-2.0 and is used as a dependency, not vendored here.
+MIT (see `LICENSE`). Please confirm this license before a public release. Relate itself is Apache-2.0 and is used as a dependency, not vendored here.
