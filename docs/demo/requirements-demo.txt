@@ -1,0 +1,3 @@
+# Optional dependencies for building the local demo video only.
+# Application tests do not need this file.
+playwright==1.49.1

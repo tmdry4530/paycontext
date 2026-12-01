@@ -20,3 +20,8 @@ node_modules/
 
 # Working copy of the demo store (never commit; reset from demo/store.rl)
 demo/work/
+
+# Demo video output (script, subtitles, and the build script are committed)
+docs/demo/*.mp4
+docs/demo/*.webm
+docs/demo/_build/
