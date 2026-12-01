@@ -50,6 +50,15 @@ python3 -m venv .venv
 
 The first `loop.py propose --approve` above starts from a payee with no prior Decision, so the agent recommends **review**, the human flag records **approve**, and the mock rail writes a Receipt. The second propose to the same payee should then recommend **approve**, citing the Decision just written — the graph has learned.
 
+The CLI prints an ASCII drawing of that precedent path. For a local page with the same path as SVG (localhost only, nothing is deployed):
+
+```bash
+.venv/bin/python scripts/reset.py
+.venv/bin/python scripts/web.py
+```
+
+Then open http://127.0.0.1:8765/ in a browser on the same machine. The server binds only to 127.0.0.1. Use the "Reset working copy" button or `scripts/reset.py` to start over. Ctrl-C stops the server.
+
 Expected CLI explanations for the three pending demo intents:
 
 - `i-pending-blocked` (75.00 USD to `acme-blocked`) → **deny**, citing `i-100` / `d-100`

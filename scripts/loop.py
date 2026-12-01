@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from paycontext.loop import apply_decision, judge_intent, run_cycle  # noqa: E402
+from paycontext.visualize import format_judgment_text  # noqa: E402
 from paycontext.store import (  # noqa: E402
     DEFAULT_WORK_STORE,
     connect_store,
@@ -30,10 +31,7 @@ from paycontext.store import (  # noqa: E402
 
 
 def _print_judgment(judgment: dict) -> None:
-    print(judgment["explanation"])
-    policy = judgment.get("policy") or {}
-    for note in policy.get("notes") or []:
-        print(f"Policy: {note}")
+    print(format_judgment_text(judgment, use_color=sys.stdout.isatty()))
 
 
 def _prompt_decision() -> str | None:
