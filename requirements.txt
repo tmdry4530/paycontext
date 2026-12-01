@@ -1,0 +1,4 @@
+# Official Relate Python client (import name: relate).
+# Verified against https://relatedb.ai/docs/get-started/install/ and
+# https://pypi.org/project/relate-db/1.5.0/ (Repository: https://github.com/relatedb/relate).
+relate-db==1.5.0
