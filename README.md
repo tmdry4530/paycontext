@@ -26,7 +26,8 @@ The default explainer is deterministic (no LLM). An optional `omp` path (`env -u
 
 - Package: `relate-db==1.5.0` on PyPI (import name: `relate`)
 - Confirmed official before install: the [Relate install guide](https://relatedb.ai/docs/get-started/install/) names `pip install relate-db`; the PyPI project links [github.com/relatedb/relate](https://github.com/relatedb/relate); the wheel used is the manylinux x86_64 abi3 build of 1.5.0.
-- Install method: a project virtualenv, then `pip install -r requirements-dev.txt` (which pins `relate-db==1.5.0`). The official `install.sh` CLI was **not** used.
+- Install method (library): a project virtualenv, then `pip install -r requirements-dev.txt` (which pins `relate-db==1.5.0`). This is enough to run tests and the demo.
+- Install method (optional CLI, for MCP): the official `install.sh`, after the checks in `docs/mcp/install-verification.md`. The script installs only to `$HOME/.local/bin`. The binary is not committed.
 - Runtime check: `import relate; relate.__version__` is `1.5.0`. `CALL dbms.components()` reports a component named `Relate` with version `1.5.0`.
 
 Python 3.9+ is required by the client. This tree was exercised on Python 3.13.
@@ -88,7 +89,28 @@ Inspect a store with the Python client (see the commands above) or, if you have 
 
 The seed graph is fictional. Do not load production, regulated, or personal data into it.
 
+## MCP (optional)
+
+Another agent can query the same graph over MCP. This needs the official
+Relate CLI (`relate --version` should print `Relate v1.5.0`), installed to
+`$HOME/.local/bin` with the verified `install.sh` procedure in
+`docs/mcp/install-verification.md`. The binary is not part of this
+repository. Tests that talk to MCP skip cleanly if the CLI is absent.
+
+After `scripts/reset.py`:
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+relate serve --mcp stdio --database demo/work/store.rl --read-only
+```
+
+The server speaks newline-delimited JSON-RPC on stdin/stdout. Opened
+`--read-only`, it lists `read_cypher` and `get_schema` only. Point the MCP
+host at a **copy** of the store (the working copy is fine); do not use the
+committed `demo/store.rl` as a writable target.
+
 ## Clean checkout
+
 
 From a fresh copy of this repository (no existing `.venv`, no `demo/work/`):
 
@@ -143,7 +165,6 @@ Conceptual reuse (rewritten in new Python, not copied):
 - Language: Python.
 - Tests: pytest.
 - LLM: not used for the default explainer, tests, or demo.
-- MCP: not included. This project uses the official `relate-db` Python client (no `relate` CLI in the venv), so `relate serve --mcp stdio` is not available to spawn and verify from a clean checkout. The path is omitted rather than documented untested.
 - Coding assistants may have been used to draft files; the authors remain responsible for the result.
 
 ## License
