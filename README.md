@@ -16,11 +16,11 @@ The default payment rail is a **mock** only. No PayPal, NEAR, or other live rail
 - Why this mode: the official submission checklist asks for a persistent store judges can inspect after the process exits. A single `.rl` file is one committed artifact and reopens read-only in a new process.
 - What the graph models:
   - Nodes: `Agent`, `Task`, `Quote`, `Intent`, `Policy`, `RiskSignal`, `Decision`, `Approver`, `Payee`, `Rail`, `Receipt`
-  - Relationships: `PROPOSED`, `QUOTED`, `BECAME`, `GOVERNED_BY`, `HAS_SIGNAL`, `DECIDED_IN`, `BY`, `PAYS`, `VIA`, `RECEIPTED`
+  - Relationships: `PROPOSED`, `QUOTED`, `BECAME`, `GOVERNED_BY`, `HAS_SIGNAL`, `DECIDED_IN`, `BY`, `PAYS`, `VIA`, `RECEIPTED`, and `CITED` (written when a new Decision points at the precedents it used)
 
 Similarity for a new `Intent` is a path, not a pre-written `SIMILAR_TO` edge: the new intent and a past intent both `PAYS` the same `Payee`, share `currency` and `Policy`, have amounts within 25%, and the past intent has a `DECIDED_IN` `Decision`. Recommendation: any similar `deny` wins; else any `approve`; else `review`.
 
-The default explainer is deterministic (no LLM). An optional `omp` path (`env -u OPENAI_API_KEY omp -p --no-session`) is **off** and is not used in milestone 1.
+The default explainer is deterministic (no LLM). An optional `omp` path (`env -u OPENAI_API_KEY omp -p --no-session`) is **off** and is not used by the default explainer, tests, or demo.
 
 ## Relate version and install method
 
@@ -29,7 +29,7 @@ The default explainer is deterministic (no LLM). An optional `omp` path (`env -u
 - Install method: a project virtualenv, then `pip install -r requirements-dev.txt` (which pins `relate-db==1.5.0`). The official `install.sh` CLI was **not** used.
 - Runtime check: `import relate; relate.__version__` is `1.5.0`. `CALL dbms.components()` reports a component named `Relate` with version `1.5.0`.
 
-Python 3.9+ is required by the client. Milestone 1 was exercised on Python 3.13.
+Python 3.9+ is required by the client. This tree was exercised on Python 3.13.
 
 ## Setup and run
 
@@ -88,6 +88,44 @@ Inspect a store with the Python client (see the commands above) or, if you have 
 
 The seed graph is fictional. Do not load production, regulated, or personal data into it.
 
+## Clean checkout
+
+From a fresh copy of this repository (no existing `.venv`, no `demo/work/`):
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -c "import relate; print(relate.__version__)"
+.venv/bin/python -m pytest
+```
+
+Tests use the committed `demo/store.rl` and temporary stores. They do not require `scripts/seed.py` or `scripts/reset.py`. After tests, the demo path is:
+
+```bash
+.venv/bin/python scripts/reset.py
+.venv/bin/python scripts/loop.py propose --payee acme-learn --amount 42 --approve
+.venv/bin/python scripts/loop.py propose --payee acme-learn --amount 45
+.venv/bin/python scripts/web.py
+```
+
+Reseed the committed snapshot only when the seed graph itself changes:
+
+```bash
+.venv/bin/python scripts/seed.py
+```
+
+## Judging criteria
+
+Mapping to the official Relate by Neo4j Hackathon criteria (100 points; official rules §5 and the contest overview):
+
+| Criterion | Points | How this project addresses it |
+|---|---|---|
+| Relate and connected context | 30 | The recommendation is a graph path: a new `Intent` and a past `Intent` both `PAYS` the same `Payee`, share a `Policy`, and the past intent has a `DECIDED_IN` `Decision`. Judges can inspect the committed `demo/store.rl`, and the CLI/local page draw that path (ASCII and SVG). After a human decision, `CITED` edges and a `Receipt` are written so the next judgment can follow the new path. |
+| Functionality and completeness | 25 | Seeded deny/approve/review cases, a full propose → judge → `--approve`/`--deny` → mock rail → write-back loop, and a test that a second similar intent changes recommendation after the first Decision is stored. Local demo page and reset/work-copy guards are covered by tests. |
+| Usefulness | 20 | An agent payout reviewer can see *why* a similar payment was approved or denied, and the graph updates so later intents reuse that decision. The rail is a mock so the audit path can be demonstrated without payment accounts. |
+| Documentation and reproducibility | 15 | This README lists install, reset, demo, web, and clean-checkout commands. `relate-db==1.5.0` is pinned. `python -m pytest` is expected to pass on a fresh checkout without reseeding. |
+| Creativity | 10 | Relate is used as a learning memory for payout decisions, not only as a static knowledge graph: the demo's core moment is the path changing after write-back. |
+
 ## Disclosure: prior work
 
 Official rules allow reuse of earlier code if it is disclosed, and only contest-period work is judged.
@@ -104,7 +142,8 @@ Conceptual reuse (rewritten in new Python, not copied):
 - Graph engine: Relate 1.5.0 via `relate-db` (embedded, no server, no cloud account).
 - Language: Python.
 - Tests: pytest.
-- LLM: not used for the default explainer or for milestone 1 tests.
+- LLM: not used for the default explainer, tests, or demo.
+- MCP: not included. This project uses the official `relate-db` Python client (no `relate` CLI in the venv), so `relate serve --mcp stdio` is not available to spawn and verify from a clean checkout. The path is omitted rather than documented untested.
 - Coding assistants may have been used to draft files; the authors remain responsible for the result.
 
 ## License
