@@ -17,3 +17,6 @@ node_modules/
 .eggs/
 .python-version
 *.rl.lock
+
+# Working copy of the demo store (never commit; reset from demo/store.rl)
+demo/work/

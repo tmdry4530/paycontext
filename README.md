@@ -2,7 +2,7 @@
 
 One-line pitch: an agent that will not pay until it can show, in a Relate graph, which similar payouts, policies, and human decisions led it there.
 
-This repository is the Relate by Neo4j Hackathon entry (milestone 1: schema, seed store, and a deterministic precedent explanation). It is a **new** project. Work here started after 11 November 2026. Only contest-period work is offered for judging.
+This repository is the Relate by Neo4j Hackathon entry (schema, seed store, a deterministic precedent explanation, and an agent payout loop that writes decisions back into the graph). It is a **new** project. Work here started after 11 November 2026. Only contest-period work is offered for judging.
 
 ## Use case
 
@@ -39,12 +39,16 @@ From the repository root (requires Python 3.9+ and a network path to PyPI the fi
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python -c "import relate; print(relate.__version__)"
-.venv/bin/python scripts/seed.py
 .venv/bin/python -m pytest
-.venv/bin/python scripts/explain.py i-pending-blocked
+.venv/bin/python scripts/reset.py
+.venv/bin/python scripts/loop.py propose --payee acme-learn --amount 42 --approve
+.venv/bin/python scripts/loop.py propose --payee acme-learn --amount 45
+.venv/bin/python scripts/explain.py i-pending-blocked --database demo/work/store.rl
 ```
 
-`scripts/seed.py` regenerates `demo/store.rl`. The committed copy is already in the tree so a fresh checkout can run the tests without reseeding, but reseeding is idempotent (it replaces the file).
+`scripts/reset.py` copies the committed snapshot `demo/store.rl` into the gitignored working copy `demo/work/store.rl`. Demo and loop commands refuse to write the committed file. `scripts/seed.py` is only for regenerating the committed snapshot (it replaces `demo/store.rl`); a fresh checkout already contains that file and does not need to reseed before tests.
+
+The first `loop.py propose --approve` above starts from a payee with no prior Decision, so the agent recommends **review**, the human flag records **approve**, and the mock rail writes a Receipt. The second propose to the same payee should then recommend **approve**, citing the Decision just written — the graph has learned.
 
 Expected CLI explanations for the three pending demo intents:
 
@@ -54,9 +58,24 @@ Expected CLI explanations for the three pending demo intents:
 
 Add `--json` to print the structured result.
 
+## Agent loop
+
+The agent proposes a new `Intent`, queries graph precedents plus the governing `Policy`, and recommends approve, deny, or review. A human confirms with `--approve` or `--deny` (or an interactive prompt when stdin is a TTY). On approve, a **mock** rail records a `Receipt`. The `Decision` (and receipt, if any) is written back into the same store, so the next similar intent can cite it.
+
+```bash
+.venv/bin/python scripts/reset.py
+.venv/bin/python scripts/loop.py propose --payee acme-learn --amount 42 --approve
+.venv/bin/python scripts/loop.py propose --payee acme-learn --amount 45 --json
+```
+
+`--deny` records a Decision without calling the rail. Passing neither flag prints the recommendation and, if stdin is not a TTY, exits with status 2 without writing a Decision.
+
 ## Where the data lives
 
-`demo/store.rl` — a single Relate file store in this repository. Inspect it with the Python client (see the commands above) or, if you have the Relate CLI, `relate --database demo/store.rl --read-only --mode table` and a `MATCH` statement.
+- `demo/store.rl` — committed seed snapshot judges can inspect. Do not point demo/loop writes at this file.
+- `demo/work/store.rl` — working copy, gitignored, created or refreshed by `scripts/reset.py`.
+
+Inspect a store with the Python client (see the commands above) or, if you have the Relate CLI, `relate --database demo/store.rl --read-only --mode table` and a `MATCH` statement.
 
 The seed graph is fictional. Do not load production, regulated, or personal data into it.
 
