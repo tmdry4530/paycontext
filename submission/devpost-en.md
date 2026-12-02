@@ -62,8 +62,7 @@ The local demo video is built with free tools only (Playwright, system Chrome, f
 ## What's next
 
 - Keep the rail a mock unless a later, user-approved phase adds a real one.
-- Public GitHub repository (with the `relate` topic) and the Devpost entry — both are user actions, not done in this draft.
-- If judges want a hosted video, the user can upload the local mp4; this tree does not publish it.
+- Add more precedent signals (risk scores, approver history) to the Cypher similarity path.
 
 ## Tools and AI disclosure
 
@@ -81,6 +80,6 @@ Official rules allow reuse of earlier work if it is disclosed, and only contest-
 - Conceptual reuse only: payment intent, policy, decision, receipt, and a mock rail, as used in the already public agent-pay demo at https://agent-pay.chamdom.dev.
 - This repository is a **new** project. Work here started after 11 November 2026.
 
-**Contest-period commit range:** from the first commit `4ed3b5b4935f092b268838a59d649f65bcc4542b` (2026-12-02 01:27 KST / 2026-12-01 08:27 PST) through **HEAD of `main` at submission**. Refresh the tip SHA when the public repository is published. A snapshot after the pre-public checks is recorded in `submission/pre-public.md`.
+**Contest-period commit range:** from the first commit `4ed3b5b4935f092b268838a59d649f65bcc4542b` (2026-12-02 01:27 KST / 2026-12-01 08:27 PST) through **HEAD of `main` at submission** (public at https://github.com/tmdry4530/paycontext). A snapshot after the pre-public checks is recorded in `submission/pre-public.md`.
 
 Only commits in that range are offered for judging.
