@@ -6,7 +6,7 @@ video until the user does those steps themselves.
 
 ## User-only fields (do not fill in this tree)
 
-- **Demo video URL:** TODO — the user uploads the local recording. The file is built at `docs/demo/paycontext-demo.mp4` (gitignored, not in git). Do not treat a private or local path as the public URL.
+- **Demo video URL:** https://youtu.be/xW5p-sw0cyw
 - **GitHub repository URL:** https://github.com/tmdry4530/paycontext
 
 ## Title
